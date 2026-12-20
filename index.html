@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سجل القرارات</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
 <style>
   :root{
     --navy:#122744;
@@ -30,6 +31,7 @@
     font-family:"Segoe UI","Tahoma",Arial,sans-serif;
     direction:rtl;
   }
+  .ti{vertical-align:-2px;font-size:1.1em;}
   .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px;}
 
   /* header */
@@ -77,7 +79,6 @@
   .tab-btn{background:none;border:none;padding:10px 18px;font-size:14px;font-weight:600;color:#888;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-family:inherit;}
   .tab-btn.active{color:#1C2B39;border-bottom-color:#c9a227;}
   .tab-btn:hover{color:#1C2B39;}
-  .tab-btn.sub{font-size:12.5px;padding:8px 14px;border-bottom-width:2px;}
   .storage-bar-bg{background:#eee;border-radius:10px;height:7px;overflow:hidden;}
   .storage-bar-fill{height:100%;background:#c9a227;border-radius:10px;transition:width .3s;}
   .storage-bar-fill.warn{background:#c0392b;}
@@ -154,7 +155,7 @@
   .dot-none{background:#9a9a9a;}
   .row-actions{display:flex;gap:6px;}
   .empty-state{padding:60px 20px;text-align:center;color:var(--muted);}
-  .empty-state .big{font-size:34px;margin-bottom:8px;}
+  .empty-state .big{font-size:40px;margin-bottom:8px;color:#b9b4a4;}
 
   /* modal */
   .overlay{
@@ -180,14 +181,18 @@
   .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;}
   .required:after{content:" *";color:var(--stop);}
 
+  /* toast */
   .toast{
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
     background:var(--navy);color:#f4f1e8;padding:11px 22px;border-radius:10px;
     font-size:13.5px;box-shadow:0 8px 20px rgba(0,0,0,.25);
     opacity:0;pointer-events:none;transition:opacity .25s, bottom .25s;
-    z-index:100;
+    z-index:100;display:flex;align-items:center;gap:8px;max-width:90vw;
   }
   .toast.show{opacity:1;bottom:34px;}
+  .toast.success{background:var(--ok);}
+  .toast.error{background:var(--stop);}
+  .toast .ti{font-size:18px;}
 
   .footnote{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.8;}
   .credit-line{margin-top:26px;padding-top:14px;border-top:1px solid #e5e0d2;text-align:center;font-size:12px;font-weight:600;color:var(--navy,#1C2B39);letter-spacing:.2px;}
@@ -195,6 +200,33 @@
   @media (max-width:640px){
     header{flex-direction:column;align-items:flex-start;}
     .form-grid{grid-template-columns:1fr;}
+  }
+
+  /* عرض البطاقات على الجوال */
+  @media (max-width:768px){
+    .wrap{padding:16px 12px 40px;}
+    .table-scroll{overflow-x:visible;}
+    table{min-width:0;}
+    thead{display:none;}
+    tbody tr{
+      display:block;background:var(--card);border:1px solid var(--line);
+      border-radius:12px;padding:8px 14px;margin:10px;
+      box-shadow:0 2px 6px rgba(18,39,68,.05);
+    }
+    tbody tr:hover{background:var(--card);}
+    tbody td{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+      padding:7px 0;border-bottom:1px dashed var(--line);text-align:left;max-width:none;
+    }
+    tbody td:last-child{border-bottom:none;}
+    tbody td[data-label]::before{
+      content:attr(data-label);font-size:11px;font-weight:700;color:var(--muted);
+      flex-shrink:0;padding-top:2px;text-align:right;
+    }
+    tbody td.detail-row{display:block;text-align:right;}
+    tbody td.detail-row::before{content:none;}
+    .row-actions{justify-content:flex-end;}
+    .toolbar select{flex:1;}
   }
 
   /* login screen */
@@ -247,12 +279,12 @@
         <p>جهاز تنفيذ مشروعات الإسكان والمرافق — مكتب الزاوية</p>
       </div>
     </div>
-    <button class="btn btn-ghost btn-sm" id="btnLogout" style="background:rgba(244,241,232,.1);color:#f4f1e8;border-color:rgba(244,241,232,.3);">تسجيل الخروج</button>
+    <button class="btn btn-ghost btn-sm" id="btnLogout" style="background:rgba(244,241,232,.1);color:#f4f1e8;border-color:rgba(244,241,232,.3);"><i class="ti ti-logout"></i> تسجيل الخروج</button>
   </header>
 
   <div class="tabs" id="directionTabs">
-    <button type="button" class="tab-btn active" data-dir="صادر">📤 القرارات الصادرة</button>
-    <button type="button" class="tab-btn" data-dir="وارد">📥 القرارات الواردة</button>
+    <button type="button" class="tab-btn active" data-dir="صادر"><i class="ti ti-send-2"></i> القرارات الصادرة</button>
+    <button type="button" class="tab-btn" data-dir="وارد"><i class="ti ti-inbox"></i> القرارات الواردة</button>
   </div>
 
   <div class="toolbar">
@@ -267,7 +299,7 @@
       <option value="عهدة مالية">عهدة مالية</option>
       <option value="آخر">آخر</option>
     </select>
-    <button class="btn btn-gold" id="btnAdd">+ إضافة قرار جديد</button>
+    <button class="btn btn-gold" id="btnAdd"><i class="ti ti-plus"></i> إضافة قرار جديد</button>
   </div>
 
   <div class="card">
@@ -294,15 +326,19 @@
       </table>
     </div>
     <div class="empty-state" id="emptyState" style="display:none;">
-      <div class="big">📋</div>
+      <div class="big"><i class="ti ti-clipboard-list"></i></div>
       <div>لا توجد قرارات مسجلة بعد. اضغط "إضافة قرار جديد" للبدء.</div>
     </div>
   </div>
 
   <div class="card" id="statsCard" style="padding:16px 18px;margin-top:16px;">
-    <div style="font-weight:700;color:var(--navy,#1C2B39);margin-bottom:12px;font-size:14px;">📊 إحصائيات (حسب التبويب والفلاتر الحالية)</div>
+    <div style="font-weight:700;color:var(--navy,#1C2B39);margin-bottom:12px;font-size:14px;"><i class="ti ti-chart-bar"></i> إحصائيات (حسب التبويب والفلاتر الحالية)</div>
     <div class="stat-strip" style="margin-bottom:20px;">
       <div class="stat-pill"><span class="n" id="statTotal">0</span><span class="l">إجمالي القرارات</span></div>
+      <div class="stat-pill"><span class="n" id="statActive">0</span><span class="l">نافذ</span></div>
+      <div class="stat-pill"><span class="n" id="statFollow">0</span><span class="l">قيد المتابعة / التنفيذ</span></div>
+      <div class="stat-pill"><span class="n" id="statEnded">0</span><span class="l">منتهي / ملغى</span></div>
+      <div class="stat-pill"><span class="n" id="statAttach">0</span><span class="l">بمرفقات</span></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr;gap:22px;">
       <div>
@@ -513,9 +549,9 @@
 </div>
 
 <script>
-// ====== إعداد Supabase — عدّلي القيمتين التاليتين فقط ======
-const SUPABASE_URL = 'https://dqpwyjdrxzbcmflpxgab.supabase.co';       // من Settings > API، شكله https://xxxxx.supabase.co
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcHd5amRyeHpiY21mbHB4Z2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwOTY2MTAsImV4cCI6MjEwMDY3MjYxMH0.1OMmRinL5ETOEsWvm3gVFyPIFZKBMn3h7020Ky6LDEE'; // من نفس الصفحة
+// ====== إعداد Supabase ======
+const SUPABASE_URL = 'https://dqpwyjdrxzbcmflpxgab.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcHd5amRyeHpiY21mbHB4Z2FiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwOTY2MTAsImV4cCI6MjEwMDY3MjYxMH0.1OMmRinL5ETOEsWvm3gVFyPIFZKBMn3h7020Ky6LDEE';
 // =============================================================
 
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -578,6 +614,20 @@ function fromDbRow(r){
 }
 
 const $ = (id) => document.getElementById(id);
+
+// ====== إشعارات (نجاح / خطأ) ======
+let toastTimer = null;
+function toast(msg, type){
+  type = type || 'success';
+  const t = $('toast');
+  t.className = 'toast ' + type;
+  t.innerHTML = '<i class="ti ' + (type === 'error' ? 'ti-alert-circle' : 'ti-circle-check') + '"></i><span></span>';
+  t.querySelector('span').textContent = msg;
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), type === 'error' ? 4500 : 2500);
+}
 
 let editingProjectIndex = null;
 
@@ -720,13 +770,6 @@ document.querySelectorAll('#directionTabs .tab-btn').forEach(btn=>{
 });
 $('filterType').addEventListener('change', render);
 
-function toast(msg){
-  const t = $('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2200);
-}
-
 function statusDot(status){
   if(status === 'نافذ') return 'dot-ok';
   if(status === 'منتهي' || status === 'ملغى') return 'dot-stop';
@@ -776,6 +819,10 @@ function companyProjectCell(d){
   return company + projectPart;
 }
 
+function isSessionExpired(error){
+  return error && /JWT expired|invalid JWT|jwt/i.test(error.message || '');
+}
+
 async function loadData(){
   $('loadNote').textContent = 'جارٍ تحميل البيانات...';
   const { data, error } = await supabaseClient
@@ -784,8 +831,15 @@ async function loadData(){
     .order('created_at', { ascending: false });
 
   if(error){
+    if(isSessionExpired(error)){
+      await supabaseClient.auth.signOut();
+      showLogin();
+      $('loginError').textContent = 'انتهت صلاحية الجلسة، سجّلي الدخول من جديد';
+      return;
+    }
     decisions = [];
     $('loadNote').textContent = 'تعذر تحميل البيانات: ' + error.message;
+    toast('تعذر تحميل البيانات', 'error');
   }else{
     decisions = (data || []).map(fromDbRow);
     $('loadNote').textContent = 'البيانات محفوظة بشكل آمن على قاعدة بيانات Supabase، ومشتركة بين جميع المستخدمين المسجّلين.';
@@ -819,7 +873,7 @@ async function updateStorageUsage(){
       <span>${usedTxt} من ${DB_LIMIT_MB} ميجابايت (${pct.toFixed(1)}%)</span>
     </div>
     <div class="storage-bar-bg"><div class="storage-bar-fill${warn?' warn':''}" style="width:${pct}%"></div></div>
-    ${warn ? '<div style="color:#c0392b;margin-top:6px">⚠ المساحة قاربت على الامتلاء — يفضّل مراجعة المرفقات الكبيرة أو التفكير بالترقية</div>' : ''}
+    ${warn ? '<div style="color:#c0392b;margin-top:6px"><i class="ti ti-alert-triangle"></i> المساحة قاربت على الامتلاء — يفضّل مراجعة المرفقات الكبيرة أو التفكير بالترقية</div>' : ''}
   `;
 }
 
@@ -839,7 +893,8 @@ function getFiltered(){
       if((d.direction || 'صادر') !== currentTab) return false;
       if(typeFilter && d.type !== typeFilter) return false;
       if(q){
-        const hay = [d.number,d.subject,d.company,d.office,d.project,d.municipality,d.sender].join(' ').toLowerCase();
+        const memberNames = Array.isArray(d.members) ? d.members.map(m=>m.name).join(' ') : '';
+        const hay = [d.number,d.subject,d.company,d.office,d.project,d.municipality,d.sender,d.beneficiary,memberNames].join(' ').toLowerCase();
         if(!hay.includes(q)) return false;
       }
       return true;
@@ -876,7 +931,6 @@ function renderCharts(filtered){
     trendMap[label] = (trendMap[label]||0) + 1;
   });
   const trendEntries = Object.entries(trendMap).sort((a,b)=>{
-    // نرتب بحسب تاريخ فعلي مو أبجدي، عبر استخراج أول قرار مطابق لكل تسمية
     const da = filtered.find(d=>monthLabel(d.date)===a[0])?.date || '';
     const db = filtered.find(d=>monthLabel(d.date)===b[0])?.date || '';
     return da.localeCompare(db);
@@ -935,6 +989,15 @@ function renderCharts(filtered){
   });
 }
 
+function renderStats(filtered){
+  const count = (fn)=> filtered.filter(fn).length;
+  $('statTotal').textContent = filtered.length;
+  $('statActive').textContent = count(d=> d.status === 'نافذ');
+  $('statFollow').textContent = count(d=> d.status === 'قيد المتابعة' || d.status === 'تحت التنفيذ');
+  $('statEnded').textContent = count(d=> d.status === 'منتهي' || d.status === 'ملغى');
+  $('statAttach').textContent = count(d=> !!d.attachmentName);
+}
+
 function render(){
   const filtered = getFiltered();
   const body = $('tableBody');
@@ -945,26 +1008,26 @@ function render(){
     const tr = document.createElement('tr');
     const notesShort = d.notes ? (d.notes.length > 40 ? d.notes.slice(0,40)+'…' : d.notes) : '—';
     tr.innerHTML = `
-      <td>${idx+1}</td>
-      <td><strong>${d.number || '—'}</strong>${d.year ? '/'+d.year : ''}</td>
-      <td>${fmtDate(d.date)}</td>
-      <td class="subj-cell">${d.subject || '—'}</td>
-      <td><span class="badge ${typeBadgeClass(d.type)}">${d.type || '—'}</span></td>
-      <td class="subj-cell">${companyProjectCell(d)}</td>
-      <td class="muni-col">${d.municipality || '—'}</td>
-      <td class="extend-col">${d.extendedUntil ? fmtDate(d.extendedUntil) : '—'}</td>
-      <td>${fmtNum(d.value)}</td>
-      <td><span class="status-dot"><span class="dot ${statusDot(d.status)}"></span>${d.status || '—'}</span></td>
-      <td class="subj-cell" ${d.notes ? `title="${d.notes.replace(/"/g,'&quot;')}"` : ''}>${notesShort}</td>
-      <td>
+      <td data-label="م">${idx+1}</td>
+      <td data-label="رقم القرار"><strong>${d.number || '—'}</strong>${d.year ? '/'+d.year : ''}</td>
+      <td data-label="تاريخ القرار">${fmtDate(d.date)}</td>
+      <td class="subj-cell" data-label="الموضوع">${d.subject || '—'}</td>
+      <td data-label="نوع الإجراء"><span class="badge ${typeBadgeClass(d.type)}">${d.type || '—'}</span></td>
+      <td class="subj-cell" data-label="الشركة / المشروع">${companyProjectCell(d)}</td>
+      <td class="muni-col" data-label="البلدية">${d.municipality || '—'}</td>
+      <td class="extend-col" data-label="تاريخ التمديد">${d.extendedUntil ? fmtDate(d.extendedUntil) : '—'}</td>
+      <td data-label="القيمة (د.ل)">${fmtNum(d.value)}</td>
+      <td data-label="الحالة"><span class="status-dot"><span class="dot ${statusDot(d.status)}"></span>${d.status || '—'}</span></td>
+      <td class="subj-cell" data-label="ملاحظات" ${d.notes ? `title="${d.notes.replace(/"/g,'&quot;')}"` : ''}>${notesShort}</td>
+      <td data-label="المرفق">
         ${d.attachmentName
-          ? `<button class="btn btn-ghost btn-sm" onclick="openAttachment('${d.id}')">📎 ${d.attachmentType === 'application/pdf' ? 'PDF' : 'صورة'}</button>`
+          ? `<button class="btn btn-ghost btn-sm" onclick="openAttachment('${d.id}')"><i class="ti ti-paperclip"></i> ${d.attachmentType === 'application/pdf' ? 'PDF' : 'صورة'}</button>`
           : '<span style="color:var(--muted);font-size:12px;">—</span>'}
       </td>
-      <td>
+      <td data-label="إجراءات">
         <div class="row-actions">
-          <button class="btn btn-ghost btn-sm" onclick="openEdit('${d.id}')">تعديل</button>
-          <button class="btn btn-ghost btn-sm" onclick="deleteDecision('${d.id}')">حذف</button>
+          <button class="btn btn-ghost btn-sm" onclick="openEdit('${d.id}')"><i class="ti ti-pencil"></i> تعديل</button>
+          <button class="btn btn-ghost btn-sm" onclick="deleteDecision('${d.id}')"><i class="ti ti-trash"></i> حذف</button>
         </div>
       </td>
     `;
@@ -974,7 +1037,7 @@ function render(){
       const detailTr = document.createElement('tr');
       detailTr.id = 'proj-detail-'+d.id;
       detailTr.style.display = 'none';
-      detailTr.innerHTML = `<td colspan="13" style="background:#f7f5ee;padding:10px 20px;">
+      detailTr.innerHTML = `<td class="detail-row" colspan="13" style="background:#f7f5ee;padding:10px 20px;">
         <strong style="font-size:12.5px;">أعضاء لجنة القرار رقم ${d.number||''}:</strong>
         <ul style="margin:6px 0 0;padding-inline-start:20px;font-size:12.5px;">
           ${d.members.map(m=>`<li>${m.name}${m.role ? ' — '+m.role : ''}</li>`).join('')}
@@ -989,7 +1052,7 @@ function render(){
         const detailTr = document.createElement('tr');
         detailTr.id = 'proj-detail-'+d.id;
         detailTr.style.display = 'none';
-        detailTr.innerHTML = `<td colspan="13" style="background:#f7f5ee;padding:10px 20px;">
+        detailTr.innerHTML = `<td class="detail-row" colspan="13" style="background:#f7f5ee;padding:10px 20px;">
           <strong style="font-size:12.5px;">مشاريع القرار رقم ${d.number||''}:</strong>
           <ul style="margin:6px 0 0;padding-inline-start:20px;font-size:12.5px;">
             ${projects.map(p=>`<li>${p.name}${p.company ? ' — '+p.company : ''}${p.value ? ' — '+fmtNum(p.value)+' د.ل' : ''}</li>`).join('')}
@@ -1000,7 +1063,7 @@ function render(){
     }
   });
 
-  $('statTotal').textContent = filtered.length;
+  renderStats(filtered);
   toggleExtendColumn();
   renderCharts(filtered);
 }
@@ -1110,7 +1173,7 @@ window.openAttachment = async function(id){
     return;
   }
   const dataUrl = row.attachment_data;
-  d.attachmentData = dataUrl; // كاش محلي لتفادي إعادة التحميل لو فتحته مرة ثانية بنفس الجلسة
+  d.attachmentData = dataUrl;
   $('attachDownload').href = dataUrl;
   $('attachDownload').setAttribute('download', d.attachmentName);
   if(d.attachmentType === 'application/pdf'){
@@ -1128,7 +1191,11 @@ window.deleteDecision = async function(id){
   if(!d) return;
   if(!confirm(`هل تريد حذف القرار رقم ${d.number}؟ لا يمكن التراجع عن هذا الإجراء.`)) return;
   const { error } = await supabaseClient.from('decisions').delete().eq('id', id);
-  if(error){ toast('تعذر الحذف: ' + error.message); return; }
+  if(error){
+    if(isSessionExpired(error)){ toast('انتهت الجلسة، سجّلي الدخول من جديد', 'error'); showLogin(); return; }
+    toast('تعذر الحذف: ' + error.message, 'error');
+    return;
+  }
   decisions = decisions.filter(x=>x.id!==id);
   renderOfficeFilter();
   render();
@@ -1183,7 +1250,7 @@ $('decisionForm').addEventListener('submit', async (e)=>{
 
   if(file){
     if(file.size > 4.5 * 1024 * 1024){
-      toast('الملف كبير جداً (الحد الأقصى تقريباً 4.5 ميجابايت)');
+      toast('الملف كبير جداً (الحد الأقصى تقريباً 4.5 ميجابايت)', 'error');
       return;
     }
     try{
@@ -1192,20 +1259,21 @@ $('decisionForm').addEventListener('submit', async (e)=>{
       record.attachmentType = file.type;
       record.attachmentData = dataUrl;
     }catch(err){
-      toast('تعذر قراءة المرفق، تم حفظ باقي البيانات');
+      toast('تعذر قراءة المرفق، تم حفظ باقي البيانات', 'error');
     }
   }
 
   const dbRow = toDbRow(record);
   if(editingId && !file){
-    // ما رفعنا ملف جديد، وبيانات المرفق الحالية مو محمّلة أصلاً (لتخفيف التحميل) — نشيلها من عملية الحفظ عشان ما نمسح المرفق الموجود بالخطأ
+    // ما رفعنا ملف جديد — نشيل حقول المرفق من الحفظ عشان ما نمسح المرفق الموجود بالخطأ
     delete dbRow.attachment_data;
     delete dbRow.attachment_name;
     delete dbRow.attachment_type;
   }
   const { error } = await supabaseClient.from('decisions').upsert(dbRow);
   if(error){
-    toast('تعذر حفظ القرار: ' + error.message);
+    if(isSessionExpired(error)){ toast('انتهت الجلسة، سجّلي الدخول من جديد', 'error'); showLogin(); return; }
+    toast('تعذر حفظ القرار: ' + error.message, 'error');
     return;
   }
 
